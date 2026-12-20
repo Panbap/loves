@@ -24,14 +24,13 @@
     <script>
         /**
          * ======================================
-         * Description: Handles main user interface logic
+         * Description: Handles main user interface logic & Vietnamese Text Compression
          * Author: Devpan
-         * Created: 2025-01-01
+         * Created: 2026-01-01
          * ======================================
          */
-        
         // Danh sách cụm từ phổ biến (dùng mã 2 chữ cái)
-        DisableDevtool({ interval: 500, disableMenu: true });
+        const DICT_VERSION = 1;
         const SHORT_WORDS = [
             // --- Nhóm 1 từ  ---
             "chuyện", "nguyện", "thương", "trước", "chồng", "ngược", "khiến", "tương", "thức",
@@ -42,24 +41,26 @@
             "biết", "mình", "nhìn", "giúp", "chút", "thời", "việc", "chúc", "nắng", "hoàng",
             "nhung", "trộm", "nhiên", "tuyệt", "thông", "duyên", "khuya", "giường", "chuyên",
             "bước", "tránh", "tưởng", "khoảng", "phòng", "đường", "trường", "chốn", "chiếm",
-            "chiếu", "nghĩa", "khuyên", "trưởng", "chương", "trình", "chuyển", "nhuyễn", 
+            "chiếu", "nghĩa", "khuyên", "trưởng", "chương", "trình", "chuyển", "nhuyễn",
             "chuyến", "nghiệp", "nghiêm", "nghiêng", "chiến", "nghiền", "khiêm", "khiết",
             "nghịch", "khuyết", "thuận", "thuyền", "thuyết", "thưởng", "nhường", "nhiễm",
             "giống", "triển", "truyện", "quyết", "nguyên", "thường", "xuyên",
-            
+
+            // --- Nhóm tiếng anh ---
+            "love", "love you", "i love you", "happy birthday", "miss you", "i miss you", "take care",
+            "merry christmas", "happy new year", "galaxy", "Merry Christmas & Happy New Year", "my love",
+            "noel này", "valentin", "valentins", "happy valentines", "happy birthday to you", "birthday",
+            "happy anniversary", "happy holidays", "new year", "love u", "miss u", "good luck", "enjoy",
+            "happy new year to you", "honey",
+
             // --- Nhóm chữ số, ký tự ngày lễ ---
             "20/10", "20/11", "20-10", "20-11", "ngày 8/3", "ngày 8-3",
 
         ];
 
-        // Danh sách từ & cụm câu yêu thương (dùng mã 3 chữ cái)
+        // Danh sách cụm từ phổ biến (dùng mã 3 chữ cái)
         const LOVE_WORDS = [
-            // --- Nhóm tiếng anh ---
-            "love you", "i love you", "happy birthday", "miss you", "i miss you", "take care",
-            "merry christmas", "happy new year", "galaxy","Merry Christmas & Happy New Year",
-            "noel này", 
-
-            // --- Nhóm 8,9.. từ ---,
+            // --- Nhóm 8,9.. từ ---
             "chúc bạn một mùa Giáng sinh an lành", "ấm áp và ngập tràn tiếng cười bên những người thân yêu",
             "và gia đình một năm mới bình an, dồi dào sức khỏe, vạn sự như ý và ngập tràn niềm vui",
             "cảm giác thích một người thật lòng lại dịu dàng và ngọt ngào đến thế", "kể từ khi có sự xuất hiện của",
@@ -69,14 +70,14 @@
             "luôn vạch ra những nguyên tắc rõ ràng cho cuộc sống của mình", "vì đã đồng hành cùng nhau suốt năm qua",
             "cũng chẳng biết cách bày tỏ tình cảm sao cho thật khéo léo", "có nhiều cơ hội hơn để được ở cạnh",
             "cũng chẳng cần phải giấu đi những yếu đuối của bản thân", "đạt được mọi ước mơ em đang theo đuổi",
-            "mà là nơi để cả hai cùng tựa vào nhau và lớn lên mỗi ngày","mang lại hạnh phúc trọn vẹn nhất cho em",
+            "mà là nơi để cả hai cùng tựa vào nhau và lớn lên mỗi ngày", "mang lại hạnh phúc trọn vẹn nhất cho em",
             "chúc cả nhà mình một mùa Giáng sinh an lành", "mang lại hạnh phúc trọn vẹn nhất cho anh",
             "một mùa lễ hội rực rỡ và một năm mới bình an", "mở ra một hành trình mới rực rỡ hơn",
             "ấm áp và một năm mới gặt hái nhiều thành công rực rỡ", "chúc mọi điều tốt đẹp nhất sẽ đến với",
             "điều ước lớn nhất của anh/em vẫn là được nhìn thấy", "chúc mừng sinh nhật người đặc biệt nhất",
             "thật nhiều niềm vui cùng những khoảnh khắc ý nghĩa", "tương lai đẹp nhất chính là tương lai",
             "cảm ơn vì đã luôn lắng nghe và đồng hành cùng nhau", "mọi giông bão ngoài kia đều trở nên nhỏ bé",
-            "gia đình mình mãi hạnh phúc bên nhau", "khi cả hai cùng nhìn về một hướng", 
+            "gia đình mình mãi hạnh phúc bên nhau", "khi cả hai cùng nhìn về một hướng",
             "bước sang tuổi mới thật nhiều sức khỏe", "người ta thường nói tình yêu đẹp nhất",
             "một ngôi nhà nhỏ đầy ắp tiếng cười", "dù có quay đầu lại ở bất kỳ thời điểm nào",
             "năm tháng có làm chúng ta thay đổi ra sao", "ánh mắt ta nhìn nhau vẫn sẽ vẹn nguyên",
@@ -88,16 +89,13 @@
             "để ý đến những điều nhỏ nhặt nhất", "bầu trời hôm nay có thể nhiều mây",
             "cơn gió ngoài kia có thể hơi se lạnh", "chỉ biết rằng mỗi khoảnh khắc trôi qua",
             "có một ứng cử viên cực kỳ tiềm năng", "hai tâm hồn xa lạ tìm thấy nhau",
-            "nhận ra rằng vẫn luôn có một người", "anh muốn nói là anh yêu em nhiều lắm", 
+            "nhận ra rằng vẫn luôn có một người", "anh muốn nói là anh yêu em nhiều lắm",
             "cảm ơn vì đã đến bên anh", "cảm ơn vì đã đến bên em", "thế giới này có hơn 8 tỷ người",
-            "bình yên là một nơi không có tiếng ồn", "bình yên đơn giản là được nghe giọng nói ",
+            "bình yên là một nơi không có tiếng ồn", "bình yên đơn giản là được nghe giọng nói",
 
-
-
-
-
+            
             // --- Nhóm 7 từ ---
-            "có một đêm Noel thật lung linh", "mong mọi điều ước tốt đẹp nhất",  "chúc mừng năm mới tình yêu của",
+            "có một đêm Noel thật lung linh", "mong mọi điều ước tốt đẹp nhất", "chúc mừng năm mới tình yêu của",
             "anh muốn thấy nụ cười của em", "em muốn thấy nụ cười của anh", "anh muốn cùng em đi khắp nơi",
             "em muốn cùng anh đi khắp nơi", "anh muốn nói là anh yêu em", "anh muốn ở bên em mãi mãi",
             "em muốn ở bên anh mãi mãi", "em muốn nói là em yêu anh", "lúc nào cũng tràn đầy năng lượng",
@@ -108,9 +106,7 @@
             "chỉ cần nghĩ đến nụ cười của", "tớ muốn cùng cậu đón năm mới", "cảm ơn em vì đã xuất hiện",
             "cảm ơn anh vì đã xuất hiện", "cảm ơn cậu vì đã xuất hiện", "sở hữu cả một dải ngân hà",
 
-
-
-
+            
             // --- Nhóm 6 từ ---
             "một mùa Giáng sinh an lành", "chúc tình yêu của chúng ta", "qua bao nhiêu chuyện trên đời",
             "anh muốn ôm em thật chặt", "em muốn ôm anh thật chặt", "anh muốn bên em trọn đời",
@@ -135,16 +131,15 @@
             "noel là dịp để ông già", "dạo này thời tiết thất thường", "anh chẳng biết từ khi nào",
             "em chẳng biết từ khi nào",
 
-
-
+            
             // --- Nhóm 5 từ ---
             "giáng sinh vui vẻ nhé", "năm mới khởi đầu mới", "luôn vui vẻ, bình an", "mong rằng trong những ngày",
             "lại lớn thêm một chút", "người quan trọng nhất đời", "một phần không thể thiếu", "điều ước thành hiện thực",
             "trọn đời trọn kiếp này", "yêu anh hơn chính mình", "hãy luôn hạnh phúc nhé", "chúc anh buổi sáng vui",
             "chúc anh ngủ thật ngon", "mãi mãi không chia lìa", "người phụ nữ tuyệt vời", "yêu em hơn chính mình",
             "cùng nhau đi khắp nơi", "anh muốn chăm sóc em", "em muốn chăm sóc anh", "anh yêu em nhiều lắm",
-            "em yêu anh nhiều lắm", "anh nhớ em nhiều lắm", "em nhớ anh nhiều lắm", "anh yêu em rất nhiều", 
-            "em yêu anh rất nhiều", "bên nhau cho đến già", "luôn luôn ở bên nhau",  "luôn có anh bên cạnh",
+            "em yêu anh nhiều lắm", "anh nhớ em nhiều lắm", "em nhớ anh nhiều lắm", "anh yêu em rất nhiều",
+            "em yêu anh rất nhiều", "bên nhau cho đến già", "luôn luôn ở bên nhau", "luôn có anh bên cạnh",
             "anh muốn nắm tay em", "em muốn nắm tay anh", "anh muốn gặp em quá", "em muốn gặp anh quá",
             "anh chỉ cần em thôi", "em chỉ cần anh thôi", "làm thế giới rực rỡ", "đón tuổi mới vui vẻ",
             "anh sẽ luôn bên em", "em sẽ luôn bên anh", "mãi mãi ở bên nhau", "tặng em một bó hoa",
@@ -163,9 +158,9 @@
             "nghe giọng nói ấm áp", "nếu có ai đó hỏi", "trải qua thật nhiều mùa", "ăn những món ăn ngon",
             "một người rất tin vào", "thế nhưng từ ngày gặp", "hiện lên trên màn hình", "từ lúc nào không hay",
             "chúc bạn luôn vui vẻ", "chúc cậu luôn may mắn", "mong cậu luôn bình an", "mọi dự định suôn sẻ",
-            "luôn giữ nụ cười nhé",  "sức khỏe luôn dồi dào", "đón nhiều tin vui nhé", "một năm đầy khởi sắc",
+            "luôn giữ nụ cười nhé", "sức khỏe luôn dồi dào", "đón nhiều tin vui nhé", "một năm đầy khởi sắc",
             "thành công ngoài mong đợi", "luôn tự tin tỏa sáng", "ví luôn đầy tiền nhé", "sớm gặp đúng người thương",
-            "mỗi ngày đều đáng nhớ", "mong tình bạn bền lâu", "hẹn nhau nhiều chuyến đi", "luôn có nhau lúc cần", 
+            "mỗi ngày đều đáng nhớ", "mong tình bạn bền lâu", "hẹn nhau nhiều chuyến đi", "luôn có nhau lúc cần",
             "giáng sinh an lành nhé", "luôn trẻ trung yêu đời", "thành công đến đúng hẹn", "sớm chạm tay ước mơ",
             "được sống đời mình thích", "chúc mọi điều như ý", "tiền vào như nước nhé", "em là điều may mắn",
             "mong mình mãi bên nhau", "mong ta luôn có nhau", "cùng nhau già đi nhé", "nắm tay nhau thật lâu",
@@ -182,12 +177,10 @@
             "đừng quên có em nhé", "ngày nào cũng nhớ em", "ngày nào cũng nhớ anh", "đạt mọi điều bạn muốn",
             "mong em luôn bình an", "mong anh luôn bình an", "nhìn cậu là thấy vui", "cậu có tin vào duyên",
             "tớ muốn làm ngoại lệ", "cho tớ cơ hội nhé", "cậu là gu của tớ", "tớ thích cách cậu cười",
-            "chúc em ngủ thật ngon", "chúc cậu ngủ thật ngon", "chúc bạn ngủ thật ngon", 
+            "chúc em ngủ thật ngon", "chúc cậu ngủ thật ngon", "chúc bạn ngủ thật ngon",
             "ngày nào anh cũng thấy", "mỗi lần lướt qua nhau",
+
             
-
-
-
             // --- Nhóm 4 từ  ---
             "năm mới đến rồi", "và là điểm tựa", "anh muốn nói là", "xuân, hạ, thu, đông",
             "khai trương hồng phát", "an khang thịnh vượng", "ngọn lửa nhiệt huyết", "hôm nay trời đẹp",
@@ -195,7 +188,7 @@
             "uống nước nhiều vào", "ngập tràn hạnh phúc", "yêu cậu thật nhiều", "thuận buồm xuôi gió",
             "chúc mừng sinh nhật", "tuổi mới thành công", "yêu anh thật nhiều", "một chặng đường dài",
             "bách niên giai lão", "trăm năm hạnh phúc", "yêu em thật nhiều", "buổi sáng tốt lành",
-            "tìm đường vào tim", "ngôi sao sáng nhất", "thời tiết đẹp nhất",  "ít đường ngọt ngào",
+            "tìm đường vào tim", "ngôi sao sáng nhất", "thời tiết đẹp nhất", "ít đường ngọt ngào",
             "ngập tràn niềm vui", "đầu bạc răng long", "thắp sáng cả ngày", "món quà tuyệt vời",
             "gặp những giấc mơ", "đánh rơi nhịp tim", "uống nhầm ánh mắt", "chốt đơn luôn nhé",
             "chúc mừng năm mới", "phát tài phát lộc", "mã đáo thành công", "tôn vinh phái đẹp",
@@ -213,15 +206,15 @@
             "mọi điều tốt đẹp", "cảm ơn rất nhiều", "cảm ơn mọi người", "năng lượng tích cực",
             "em đang theo đuổi", "mang lại hạnh phúc", "anh chúc em luôn", "anh hứa sẽ luôn",
             "đã luôn lắng nghe", "con xin gửi đến", "dồi dào sức khỏe", "vất vả ngược xuôi",
-            "có một ngày lễ", "nền tảng vững chắc", "chủ động làm quen", "có phải duyên số", 
+            "có một ngày lễ", "nền tảng vững chắc", "chủ động làm quen", "có phải duyên số",
             "công việc thuận lợi", "làm việc hiệu quả", "luôn nở nụ cười", "và yêu thương em",
             "làm cho cuộc sống", "trở nên ngọt ngào", "nguồn động lực lớn", "tinh thần lạc quan",
-            "vững bước vươn xa", "luôn luôn mạnh khỏe", "em xin gửi lời", "tấn tài tấn lộc", 
+            "vững bước vươn xa", "luôn luôn mạnh khỏe", "em xin gửi lời", "tấn tài tấn lộc",
             "giáng sinh năm nay", "điều tuyệt vời nhất", "đã luôn bên cạnh", "thật nhiều tiếng cười",
             "lời chúc sức khỏe", "tràn ngập yêu thương", "hạnh phúc lớn nhất", "mang đến cho bạn",
             "tha lỗi cho anh", "tha lỗi cho em", "có anh ở đây", "có em ở đây", "dạo này anh thấy",
             "nụ cười rạng rỡ", "dành riêng cho em", "dành riêng cho anh", "tràn đầy năng lượng",
-            "biết bao buồn vui", "hạnh phúc bên nhau", "em xin kính chúc",  "đường vào tim em",
+            "biết bao buồn vui", "hạnh phúc bên nhau", "em xin kính chúc", "đường vào tim em",
             "mạnh khỏe, hạnh phúc", "ngủ sớm đi nhé", "cho anh xin số", "thả tim cho em",
             "biết ơn cha mẹ", "gia đình tự hào", "vạn sự bình an", "tri ân thầy cô",
             "anh lại tự hỏi", "cho em xin số", "chỗ dựa ấm áp", "tỏ ra mạnh mẽ",
@@ -239,10 +232,10 @@
             "hôm nay thế nào", "gia đình hạnh phúc", "vô cùng quý giá", "đi vào tim em",
             "sự nghiệp thăng tiến", "anh mong em luôn", "em mong anh luôn", "của cuộc đời anh",
             "của cuộc đời em", "của cuộc đời tớ", "xinh đẹp, tự tin", "tự tin, xinh đẹp",
-            "cùng anh trải qua",  "cùng em trải qua", "thời gian in trên", "yêu quý của con",
+            "cùng anh trải qua", "cùng em trải qua", "thời gian in trên", "yêu quý của con",
             "mỗi ngày trôi qua", "nuôi dạy chúng con", "trong cuộc đời con", "khôn lớn nên người",
             "ngoại lệ duy nhất", "ở cạnh gia đình", "kỷ niệm đáng nhớ", "bận lòng lo lắng",
-            "chiếc sạc dự phòng", "đầy ắp năng lượng", "mong rằng sau này", "yêu thương mà tớ", 
+            "chiếc sạc dự phòng", "đầy ắp năng lượng", "mong rằng sau này", "yêu thương mà tớ",
             "yêu thương mà anh", "yêu thương mà vợ", "cuộc sống của tớ", "tớ mong cậu luôn",
             "thế giới ngoài kia", "bỗng nhiên dừng lại", "trở nên rực rỡ", "chỉ cần có anh",
             "như một giấc mơ", "một người hoàn hảo", "nhưng có một điều", "bầu trời hôm nay",
@@ -263,10 +256,9 @@
             "là một loại virus", "bình yên đơn giản", "khoảng khắc đẹp nhất", "cậu là lý do",
             "khoảnh khắc đẹp nhất", "mỗi lần nhớ em", "em là lý do", "anh là lý do",
 
-
-
+            
             // --- Nhóm 3 từ  ---
-            "từng khoảnh khắc", "chặng đường phía", "không thể thiếu", "niềm hạnh phúc", 
+            "từng khoảnh khắc", "chặng đường phía", "không thể thiếu", "niềm hạnh phúc",
             "tuần trăng mật", "chào buổi sáng", "nghĩa thầy trò", "dù chặng đường", "làn gió mới",
             "sinh nhật thật", "dành tặng anh", "đôi uyên ương", "anh thương em", "em thương anh",
             "tay trong tay", "nhẫn đính hôn", "chào buổi tối", "chúc ngủ ngon", "có rảnh không",
@@ -275,17 +267,17 @@
             "dành tặng em", "niềm hy vọng", "mãi bên nhau", "đừng lo lắng", "về chung nhà",
             "người lái đò", "đón tuổi mới", "làm tan biến", "từng góc phố", "dù sau này",
             "từng con phố", "yêu mình anh", "gửi tặng em", "tặng anh nè", "gửi anh yêu",
-            "gửi đến anh", "anh muốn em", "em muốn anh", "mối quan hệ", "lời tỏ tình", 
+            "gửi đến anh", "anh muốn em", "em muốn anh", "mối quan hệ", "lời tỏ tình",
             "đến mãi mãi", "đến bạc đầu", "hẹn gặp lại", "ăn cơm chưa", "tốt lắm rồi",
             "vui lên nào", "hẹn gặp sau", "tình mẫu tử", "tình phụ tử", "tình anh em",
             "ngày phụ nữ", "bắt đầu một", "một cơn gió", "sớm gặp được", "hay những ngày",
             "chỉ ước một", "vẫn hay nói", "yêu mình em", "mãi yêu anh", "tặng em nè", "gửi em yêu",
-            "gửi đến em", "anh muốn ở", "anh nhớ em", "em nhớ anh", "anh yêu em", "em yêu anh", 
+            "gửi đến em", "anh muốn ở", "anh nhớ em", "em nhớ anh", "anh yêu em", "em yêu anh",
             "anh cần em", "em cần anh", "lời cảm ơn", "cảm ơn anh", "đi đâu đấy", "sự ngọt ngào",
-            "đợi tí nhé", "cố lên nhé", "anh chị em", "cả đời này", "ơn thầy cô", "chỉ cần là", 
+            "đợi tí nhé", "cố lên nhé", "anh chị em", "cả đời này", "ơn thầy cô", "chỉ cần là",
             "em hãy nhớ", "qua tất cả", "một bó hoa", "góc phố ấy", "vào mắt em", "chỉ cần em",
             "tin vào sự", "anh tự hỏi", "có thế nào", "mãi yêu em", "em muốn ở", "cảm ơn em",
-            "để anh lo", "có ra sao", "anh ở đây", "một ai đó", "mọi ồn ào", "vì đã đến", 
+            "để anh lo", "có ra sao", "anh ở đây", "một ai đó", "mọi ồn ào", "vì đã đến",
             "để em lo", "không lối thoát", "khiến mình vui", "vừa bằng đúng", "mọi giông bão",
             "cậu giống như", "hãy cho phép", "làm tan chảy", "không chỉ là", "nghĩ đến cậu",
             "thực ra lại", "không ồn ào", "gửi đến bạn", "như thế nào", "bạn sẽ nhận",
@@ -302,10 +294,10 @@
             "mai gặp nhé", "chào mọi người", "chào các bạn", "chào buổi chiều", "từ đáy lòng",
             "làm người yêu", "làm bạn gái", "làm bạn trai", "đừng giận anh", "cả cuộc đời",
             "đừng giận em", "đừng buồn nữa", "đừng khóc nữa", "gửi đến mẹ", "trong cuộc đời",
-            "gửi đến thầy", "con yêu mẹ", "con yêu ba", "con chỉ mong", "mãi hạnh phúc", 
+            "gửi đến thầy", "con yêu mẹ", "con yêu ba", "con chỉ mong", "mãi hạnh phúc",
             "cảm ơn ba", "cảm ơn thầy", "ơn sinh thành", "ơn dưỡng dục", "bình yên nhất",
             "bạn thân yêu", "tình bạn đẹp", "nơi ủng hộ", "luôn bình an", "đã tận tình",
-            "luôn mạnh khỏe", "luôn giữ vững", "ngập tràn hoa", "đặc biệt nhất", "thật xinh đẹp", 
+            "luôn mạnh khỏe", "luôn giữ vững", "ngập tràn hoa", "đặc biệt nhất", "thật xinh đẹp",
             "yêu em nhiều", "yêu anh nhiều", "hơn mỗi ngày", "thật hạnh phúc", "nhiều niềm vui",
             "luôn tươi tắn", "tình yêu thương", "xin gửi đến", "sâu sắc nhất", "suốt chặng đường",
             "chỉ vì những", "những bài học", "dìu dắt của", "bên gia đình", "nguồn động lực",
@@ -325,29 +317,28 @@
             "em chính là", "anh chính là", "bình thường nhất", "người ta thường", "chỉ mất đúng",
             "nhất là anh", "nhất là em", "ở bên anh", "ở bên em", "ở bên cậu", "để nhận ra",
             "chỉ cần được", "nắm tay anh", "nắm tay cậu", "nắm tay em", "ở bên bạn", "nắm tay bạn",
-            "đi dạo qua", "thế là đủ", "cho định nghĩa", "kể vài câu", "trong tâm trí", 
+            "đi dạo qua", "thế là đủ", "cho định nghĩa", "kể vài câu", "trong tâm trí",
             "càng hiện lên", "rõ nét hơn", "chắc là anh", "chắc là em", "chắc là tớ", "anh có biết",
             "em có biết", "cậu có biết", "bạn có biết", "trong ánh mắt", "cũng chẳng phải",
             "em vốn là", "anh vốn là", "rung động trước", "lại dịu dàng", "mọi nguyên tắc",
-            "cho đến khi", "của bản thân",  "cuốn tiểu thuyết", "không dám hứa", "để yêu thương",
+            "cho đến khi", "của bản thân", "cuốn tiểu thuyết", "không dám hứa", "để yêu thương",
             "dành trọn cả", "người mình thương", "nếu cuộc đời", "cả thế giới", "bảo vệ em",
-            "bảo vệ anh","bảo vệ cậu", "lướt qua nhau", "như thế này", "đã là duyên", "không bỏ lỡ",
+            "bảo vệ anh", "bảo vệ cậu", "lướt qua nhau", "như thế này", "đã là duyên", "không bỏ lỡ",
             "nắm chặt tay", "có cơ hội", "được thương em", "việc dừng lại", "mới chính là",
-            "trước khi gặp", "sự xuất hiện", "giống như một", "trong tâm hồn", "sự chân thành", 
+            "trước khi gặp", "sự xuất hiện", "giống như một", "trong tâm hồn", "sự chân thành",
             "thế gian này", "những chuỗi ngày", "người đầu tiên", "chọn ở lại", "có đôi khi",
             "ngồi một mình", "và nghĩ lại", "của riêng mình", "chúc mừng nhé", "để chúng con",
             "mái tóc của", "hết thuốc chữa", "không còn phải", "sau cánh cửa", "những con phố",
-            "đôi bàn tay", "đi dạo quanh", "mọi mơ ước", "tuyệt vời nhất","của cuộc đời",
+            "đôi bàn tay", "đi dạo quanh", "mọi mơ ước", "tuyệt vời nhất", "của cuộc đời",
             "đã xuất hiện", "con càng thương", "và cùng anh", "trọn vẹn nhất", "cuộc đời con",
             "gia đình mình", "chúc mừng ngày", "sự trân trọng", "em chúc anh", "chúc anh luôn",
             "bao buồn vui", "bình an nhé", "nhớ mang áo", "ngủ ngon nhé", "cảm nhận được",
             "hoa và quà", "cuộc đời anh", "và nhất là", "cuộc đời em", "mọi ước mơ", "mỗi khi anh",
             "mỗi khi em", "mệt mỏi nhất", "cho chúng con", "vệt thời gian", "hứa sẽ không",
             "say ánh mắt", "của em thôi", "đường về nhà", "trí nhớ mình", "nhìn mỗi em",
-            "vẫn là lúc", "mình em thôi", "còn tâm trí ", "đường một chiều", "ngọt ngào hơn",
+            "vẫn là lúc", "mình em thôi", "còn tâm trí", "đường một chiều", "ngọt ngào hơn",
 
-
-
+            
             // --- Nhóm 2 từ ---
             "người yêu", "bằng lòng", "chồng yêu", "nhớ nhung", "nhung nhớ", "động viên",
             "thấu hiểu", "thông cảm", "cảm thông", "tình thân", "đồng hành", "cạnh nhau",
@@ -408,7 +399,7 @@
             "kiếp trước", "người thầy", "mái trường", "quen thuộc", "xung quanh", "hành trình",
             "ngẫu nhiên", "chúng mình", "những ngày", "những điều", "quan trọng", "không biết",
             "nhân ngày", "việt nam", "em xin", "anh xin", "kiên nhẫn", "trao cho", "tri thức",
-            "bài học", "vô cùng", "kính chúc", "mãi giữ", "sự nghiệp", "cao quý","mình chúc", 
+            "bài học", "vô cùng", "kính chúc", "mãi giữ", "sự nghiệp", "cao quý", "mình chúc",
             "dồi dào", "ủng hộ", "chào đón", "công việc", "thuận lợi", "thăng tiến", "và làm",
             "giữ vững", "vẫn luôn", "một ngày", "làn gió", "anh mong", "em mong", "sống thật",
             "em luôn", "cậu luôn", "mà anh", "dành riêng", "sau nữa", "đạt được", "đã luôn",
@@ -419,17 +410,17 @@
             "mái tóc", "sống vui", "sống khỏe", "tự hào", "của con", "con chỉ", "trên môi",
             "đã dành", "khôn lớn", "nên người", "luôn là", "nuôi dạy", "mẹ luôn", "ngược xuôi",
             "chúng em", "nghề giáo", "và luôn", "trẻ trung", "tích cực", "toàn thể", "nắng vàng",
-            "ngập tràn", "hiệu quả", "đời anh", "đã đến", "ý nghĩa", "nhà giáo", "làm người", 
+            "ngập tràn", "hiệu quả", "đời anh", "đã đến", "ý nghĩa", "nhà giáo", "làm người",
             "bục giảng", "trồng người", "gửi lời", "nhiệt huyết", "tiếp tục", "chuyến đò",
             "thầm lặng", "chính là", "cửa hàng", "mừng ngày", "nhà trường", "nhân tiện", "ngày nào",
-            "nhiều hơn", "bùng nổ","anh luôn", "cống hiến", "chiến hữu","chặng đường", "lung tung",
+            "nhiều hơn", "bùng nổ", "anh luôn", "cống hiến", "chiến hữu", "chặng đường", "lung tung",
             "chẳng cần", "về sau", "tiếng cười", "nhắn tin", "ngay đây", "cùng những", "quý giá",
             "gặt hái", "thành phố", "dòng người", "bão giông", "anh chúc", "em chúc", "tớ chúc",
-            "lớn nhất", "tươi cười", "một mùa", "của đêm", "hanh thông", "lễ hội", "đường phố", 
+            "lớn nhất", "tươi cười", "một mùa", "của đêm", "hanh thông", "lễ hội", "đường phố",
             "đông lắm", "để chúc", "trò chuyện", "vẫn kịp", "thực hiện", "nghĩ về", "nghe nói",
             "khỏe mạnh", "hiện thực", "hiện diện", "nhẹ nhàng", "xứng đáng", "theo đuổi", "hơn nữa",
             "chân tình", "chưa chắc", "lạ thường", "chạm phải", "một người", "ngoài kia", "con chúc",
-            "cậu có", "cậu là", "đi qua", "chỉ sợ", "là một", "để nói", "có thể", "tất cả","tới em",
+            "cậu có", "cậu là", "đi qua", "chỉ sợ", "là một", "để nói", "có thể", "tất cả", "tới em",
             "đã qua", "bạn có", "mà bạn", "cơ hội", "đối xử", "sau đó", "nào đó", "đủ tốt", "và là",
             "vắng vẻ", "chỉ cần", "của cậu", "lòng tớ", "lọt qua", "kết quả", "sau này", "cùng tớ",
             "tớ từng", "so sánh", "đi cùng", "nhận về", "sinh ra", "đối với", "của bạn", "lại một",
@@ -442,7 +433,7 @@
             "lạnh lẽo", "đặc biệt", "bạn rằng", "cảm nhận", "bản thân", "nhìn lại", "hoàn hảo",
             "thật tốt", "tin rằng", "thật đẹp", "hài lòng", "nói rằng", "thư giãn", "mang đến",
             "bên cạnh", "sưởi ấm", "cuối năm", "mọi người", "giáng sinh", "năm nay", "nhớ nhé",
-            "cảm giác", "mục tiêu", "phong độ", "cảm hứng", "giữ trọn", "mang lại", "hi sinh", 
+            "cảm giác", "mục tiêu", "phong độ", "cảm hứng", "giữ trọn", "mang lại", "hi sinh",
             "thương nhé", "thương nè", "ổn không", "sao thế", "đâu rồi", "khi nào", "ở đâu",
             "đúng rồi", "vui lắm", "buồn ghê", "bình tĩnh", "không chỉ", "mà cả", "tới cậu",
             "quá khứ", "cho anh", "của anh", "với anh", "bên anh", "đừng bỏ", "càng thương",
@@ -451,13 +442,13 @@
             "em vẫn", "vỗ về", "an ủi", "ấm áp", "ấm êm", "si mê", "như ý", "tổ ấm", "ba mẹ",
             "thành công", "quyết định", "vẫn thường", "một khoảng", "năng lượng", "tuyệt vời",
             "bỗng nhiên", "thanh xuân", "một giây", "như một", "nghe em", "nghe anh", "nghe cậu",
-            "nghe bạn","nhớ bạn", "hình bóng", "chẳng phải", "tại sao", "không phải", "của người", 
+            "nghe bạn", "nhớ bạn", "hình bóng", "chẳng phải", "tại sao", "không phải", "của người",
             "lúc này", "gặp được", "bỗng chốc", "vô nghĩa", "chắc chắn", "được thương", "từng nghĩ",
-            "lặng lẽ", "như thế", "thế nhưng", "hóa ra", "bạn yêu", "yêu bạn","hỷ sự", "sum vầy",
+            "lặng lẽ", "như thế", "thế nhưng", "hóa ra", "bạn yêu", "yêu bạn", "hỷ sự", "sum vầy",
             "phúc thọ", "cát tường", "phú quý", "vinh hoa", "an khang", "đoàn viên", "bên ngoài",
             "tân xuân", "xuân mới", "xuân vui", "xuân sang", "đào thắm", "mai vàng", "khoảng lặng",
             "trong lòng", "say nắng", "em ơi", "anh này", "trí nhớ", "chẳng nhớ", "chỉ nhớ",
-            "không nhớ", "chủ động", "làm quen", "thời tiết", "đến vậy", "mỉm cười","chừa ra",
+            "không nhớ", "chủ động", "làm quen", "thời tiết", "đến vậy", "mỉm cười", "chừa ra",
             "thì chắc", "muốn tìm", "hoàn toàn", "mỗi tối", "mỗi giờ", "cảnh đẹp", "thế gian",
             "chắc giờ", "xoay quanh", "mặt trời",
 
@@ -466,99 +457,66 @@
         const PREFIX = "_";
         const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
         const BASE = ALPHABET.length; // 26
-        const MAX_2 = BASE ** 2;
-        const MAX_3 = BASE ** 3;
 
         const WORD_TO_CODE = new Map();
         const CODE_TO_WORD = new Map();
 
-        function toAlphaCode(index, length) {
+        // Thông tin kiểm tra cho giao diện (UI)
+        const DICTIONARY_ENTRIES = [];
+        const SKIPPED_ENTRIES = [];
+        let TOP_VALID_COUNT = 0;
+        let WORDS_VALID_COUNT = 0;
+
+        const toAlphaCode = (index, length) => {
             let out = "";
-            let rem = index;
-            for (let i = length - 1; i >= 0; i--) {
-                const pow = BASE ** i;
-                out += ALPHABET[Math.floor(rem / pow)];
-                rem %= pow;
-            }
+            for (let i = length - 1; i >= 0; i--) out += ALPHABET[Math.floor(index / BASE ** i) % BASE];
             return PREFIX + out;
+        };
+
+        // Gán mã theo thứ tự trong mảng: _aa.. (2 chữ, tối đa 676) và _aaa.. (3 chữ, tối đa 17.576)
+        function addGroup(list, length, minLen, label) {
+            const maxCount = BASE ** length;
+            let index = 0;
+            for (const raw of list) {
+                const word = raw.normalize("NFC").toLowerCase().trim();
+                const skip = reason => SKIPPED_ENTRIES.push({ word: raw, group: label, reason });
+
+                if (word.length < minLen) { skip("Quá ngắn (" + word.length + " ký tự < " + minLen + ")"); continue; }
+                if (WORD_TO_CODE.has(word)) { skip("Trùng lặp (đã đăng ký với mã " + WORD_TO_CODE.get(word) + ")"); continue; }
+                if (index >= maxCount) {
+                    skip("Vượt giới hạn " + maxCount + " mã");
+                    console.warn("[Keypans] " + label + " vượt " + maxCount + " mã, bỏ qua từ: " + word);
+                    break;
+                }
+
+                const code = toAlphaCode(index++, length);
+                WORD_TO_CODE.set(word, code);
+                CODE_TO_WORD.set(code, word);
+                DICTIONARY_ENTRIES.push({
+                    stt: DICTIONARY_ENTRIES.length + 1,
+                    groupIndex: index,
+                    word,
+                    code,
+                    group: label,
+                    wordCount: word.split(/\s+/).filter(Boolean).length,
+                    savedChars: word.length - code.length,
+                });
+            }
+            return index;
         }
 
-        (function buildDictionary() {
-            const norm = w => w.normalize("NFC").toLowerCase().trim();
-            const seen = new Set();
+        TOP_VALID_COUNT = addGroup(SHORT_WORDS, 2, 4, "SHORT_WORDS (_aa)");
+        WORDS_VALID_COUNT = addGroup(LOVE_WORDS, 3, 5, "LOVE_WORDS (_aaa)");
 
-            function addGroup(list, length, maxCount, label) {
-                let index = 0;
-                for (const raw of list) {
-                    const word = norm(raw);
-                    if (word.length < 4 || seen.has(word)) continue;
-
-                    if (index >= maxCount) {
-                        if (typeof console !== "undefined") {
-                            console.warn("[Keypans] " + label + " vượt " + maxCount + " mã, bỏ qua từ: " + word);
-                        }
-                        break;
-                    }
-
-                    const code = toAlphaCode(index, length);
-                    seen.add(word);
-                    index++;
-                    WORD_TO_CODE.set(word, code);
-                    CODE_TO_WORD.set(code, word);
-                }
-            }
-
-            addGroup(SHORT_WORDS, 2, MAX_2, "SHORT_WORDS (_aa)");
-            addGroup(LOVE_WORDS, 3, MAX_3, "LOVE_WORDS (_aaa)");
-        })();
-
-        // ---- Xử lý hoa/thường theo độ dài phần chữ cái sau "_" ----
+        // ---- Hoa/thường: 4 kiểu, mã hóa bằng chữ hoa/thường của phần chữ cái sau "_" ----
         const capFirst = w => w.charAt(0).toUpperCase() + w.slice(1);
         const capEach = w => w.split(" ").map(capFirst).join(" ");
-
-        function caseVariants(word, codeLen) {
-            if (codeLen === 2) {
-                return [
-                    ["ll", word],
-                    ["Ul", capFirst(word)],
-                    ["UU", word.toUpperCase()],
-                    ["lU", capEach(word)]
-                ];
-            }
-            return [
-                ["lll", word],
-                ["Ull", capFirst(word)],
-                ["UUU", word.toUpperCase()],
-                ["lUl", capEach(word)]
-            ];
-        }
-
-        function applyCaseToWord(word, chars) {
-            const upperFlags = chars.split("").map(ch => ch !== ch.toLowerCase());
-            const allUpper = upperFlags.every(Boolean);
-            const onlyFirstUpper = upperFlags[0] && upperFlags.slice(1).every(f => !f);
-            const onlySecondUpper = !upperFlags[0] && upperFlags[1] && upperFlags.slice(2).every(f => !f);
-
-            if (allUpper) return word.toUpperCase();
-            if (onlyFirstUpper) return capFirst(word);
-            if (onlySecondUpper) return capEach(word);
-            return word;
-        }
-
-        // Regex nén chạy SAU khi đã escape ký tự đặc biệt, nên cần nhận biết:
-        //  - "__" là "_" gốc (thuộc nhóm ký tự từ -> chặn khớp)
-        //  - "_*" là "*" gốc (không phải ký tự từ -> cho phép khớp)
-        // Trước từ: không phải chữ/số/"_" (dấu "*" gốc kết thúc bằng "*" nên vẫn hợp lệ).
-        // Sau từ: không phải chữ/số, và không phải "_" trừ khi đó là phần đầu của "_*".
-        const COMPRESS_REGEX = new RegExp(
-            "(^|[^\\p{L}\\p{N}_])(" +
-            [...WORD_TO_CODE.keys()]
-                .sort((a, b) => b.length - a.length)
-                .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-                .join("|") +
-            ")(?![\\p{L}\\p{N}]|_(?!\\*))",
-            "giu"
-        );
+        const CASE_FORMS = [
+            [n => "l".repeat(n), w => w],                  // ll / lll
+            [n => "U" + "l".repeat(n - 1), capFirst],                // Ul / Ull
+            [n => "U".repeat(n), w => w.toUpperCase()],    // UU / UUU
+            [n => "lU" + "l".repeat(n - 2), capEach],                 // lU / lUl
+        ];
 
         // Trả về null nếu kiểu hoa/thường KHÔNG thể khôi phục
         function encodeMatch(match) {
@@ -566,75 +524,84 @@
             const code = WORD_TO_CODE.get(key);
             if (!code) return null;
 
-            const baseChars = code.slice(1);
-            const codeLen = baseChars.length;
-
-            for (const [mask, form] of caseVariants(key, codeLen)) {
-                if (form === match) {
-                    let encoded = PREFIX;
-                    for (let i = 0; i < codeLen; i++) {
-                        encoded += mask[i] === "U" ? baseChars[i].toUpperCase() : baseChars[i];
-                    }
-                    return encoded;
-                }
+            const letters = code.slice(1);
+            for (const [maskOf, transform] of CASE_FORMS) {
+                if (transform(key) !== match) continue;
+                const mask = maskOf(letters.length);
+                return PREFIX + [...letters].map((c, i) => (mask[i] === "U" ? c.toUpperCase() : c)).join("");
             }
             return null;
         }
 
-        /**
-        * Nén văn bản Tiếng Việt dựa trên từ điển Keypans
-        * - Escape "_" -> "__"
-        * - Escape "*" -> "_*" (từng dấu riêng lẻ, không nhập nhằng)
-        * - Đổi "~" -> "**" để tránh xung đột dấu phân cách khi tạo link
-        * Thứ tự các bước replace là QUAN TRỌNG, không đổi chỗ.
-        */
-        function compressWithDictionary(text) {
-            if (!text) return "";
-            return text
-                .normalize("NFC")
-                .replace(/_/g, "__")
-                .replace(/\*/g, "_*")
-                .replace(/~/g, "**")
-                .replace(COMPRESS_REGEX, (full, sep, match) => {
-                    const encoded = encodeMatch(match);
-                    return encoded === null ? full : sep + encoded;
-                });
+        function applyCaseToWord(word, chars) {
+            const mask = chars.replace(/[a-z]/g, "l").replace(/[A-Z]/g, "U");
+            const form = CASE_FORMS.find(([maskOf]) => maskOf(chars.length) === mask);
+            return form ? form[1](word) : word;
         }
 
-        /**
-        * Giải nén về văn bản gốc (đọc từ trái sang phải)
-        * - "__" -> "_", "_*" -> "*", "**" -> "~"
-        * - "_xxx" / "_xx" -> từ trong từ điển (ưu tiên 3 chữ cái trước)
-        */
-        function decompressWithDictionary(text) {
+        // Ưu tiên khớp cụm dài trước. Cần trình duyệt hỗ trợ \p{L}; nếu không thì
+        // COMPRESS_REGEX = null: chỉ mất khả năng nén từ, vẫn giải nén bình thường.
+        const COMPRESS_REGEX = (() => {
+            if (!WORD_TO_CODE.size) return /(?!)/g;
+            try {
+                const words = [...WORD_TO_CODE.keys()]
+                    .sort((a, b) => b.length - a.length)
+                    .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+                return new RegExp("(^|[^\\p{L}\\p{N}_])(" + words.join("|") + ")(?![\\p{L}\\p{N}_])", "giu");
+            } catch (e) {
+                return null;
+            }
+        })();
+
+        // Escape một lượt: "_" -> "__", "|" -> "_-"
+        const escapeSpecial = text => text.replace(/[_|]/g, c => (c === "_" ? "__" : "_-"));
+
+        /** Nén văn bản bằng từ điển. Kết quả không chứa "|". */
+        function compressWithDictionary(text) {
             if (!text) return "";
-            return text.replace(/__|_\*|\*\*|_([a-zA-Z]{3})|_([a-zA-Z]{2})/g, (token, c3, c2) => {
-                if (token === "__") return "_";
-                if (token === "_*") return "*";
-                if (token === "**") return "~";
-
-                const chars = c3 || c2;
-                const word = CODE_TO_WORD.get(PREFIX + chars.toLowerCase());
-
-                if (!word) return token;
-                return applyCaseToWord(word, chars);
+            const escaped = escapeSpecial(text.normalize("NFC"));
+            if (!COMPRESS_REGEX) return escaped;
+            return escaped.replace(COMPRESS_REGEX, (full, sep, match) => {
+                const encoded = encodeMatch(match);
+                return encoded === null ? full : sep + encoded;
             });
         }
 
-        /**
-        * Kiểm tra nén -> giải nén có khôi phục đúng văn bản.
-        */
-        function verifyRoundTrip(text) {
-            const expected = (text || "").normalize("NFC");
-            return decompressWithDictionary(compressWithDictionary(text)) === expected;
+        /** Giải nén về văn bản gốc (mã 3 chữ được thử trước mã 2 chữ). */
+        function decompressWithDictionary(text) {
+            if (!text) return "";
+            return text.replace(/__|_-|_([a-zA-Z]{2,3})/g, (token, chars) => {
+                if (token === "__") return "_";
+                if (token === "_-") return "|";
+                for (let len = Math.min(3, chars.length); len >= 2; len--) {
+                    const head = chars.slice(0, len);
+                    const word = CODE_TO_WORD.get(PREFIX + head.toLowerCase());
+                    if (word) return applyCaseToWord(word, head) + chars.slice(len);
+                }
+                return token;
+            });
+        }
+
+        const verifyRoundTrip = text => decompressWithDictionary(compressWithDictionary(text)) === (text || "").normalize("NFC");
+
+        /** Nén an toàn: nếu không khôi phục được thì chỉ escape (không nén từ). */
+        function safeCompress(text) {
+            const original = (text || "").normalize("NFC");
+            const packed = compressWithDictionary(original);
+            return decompressWithDictionary(packed) === original
+                ? { text: packed, compressed: true }
+                : { text: escapeSpecial(original), compressed: false };
         }
 
         // Xuất Module hỗ trợ cả Node.js và Browser
-        if (typeof module !== "undefined" && module.exports) {
-            module.exports = { compressWithDictionary, decompressWithDictionary, verifyRoundTrip, WORD_TO_CODE, CODE_TO_WORD };
-        } else if (typeof window !== "undefined") {
-            window.Keypans = { compressWithDictionary, decompressWithDictionary, verifyRoundTrip, WORD_TO_CODE, CODE_TO_WORD };
-        }
+        const apipan = {
+            compressWithDictionary, decompressWithDictionary, verifyRoundTrip, safeCompress,
+            WORD_TO_CODE, CODE_TO_WORD, DICTIONARY_ENTRIES, SKIPPED_ENTRIES,
+            DICT_VERSION, TOP_VALID_COUNT, WORDS_VALID_COUNT,
+        };
+        const g = typeof globalThis !== "undefined" ? globalThis : window; g.Keypans = apipan; if (typeof module !== "undefined" && module.exports) module.exports = apipan;
+        !function(){document.documentElement.style.touchAction="manipulation",document.body.style.touchAction="manipulation",["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(t){t.preventDefault()})});var t=0;document.addEventListener("touchend",function(e){var n=Date.now();if(n-t<=300){e.preventDefault();var o=e.target.closest("button, a, [onclick], .music-control");o&&o.click()}t=n},{passive:!1})}();
+        DisableDevtool({ disableMenu: true, clearLog: true });
     </script>
 
     <script>
